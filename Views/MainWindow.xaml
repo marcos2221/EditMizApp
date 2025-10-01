@@ -1,0 +1,322 @@
+<Window x:Class="EditMizApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="DCS Mission Editor" Height="800" Width="1000"
+        Background="{StaticResource PrimaryBrush}"
+        WindowStartupLocation="CenterScreen"
+        MinHeight="600" MinWidth="800">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title Bar -->
+        <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="10">
+            <TextBlock Text="DCS Mission Editor" 
+                       FontSize="20" 
+                       FontWeight="Bold" 
+                       Foreground="{StaticResource TextBrush}"
+                       HorizontalAlignment="Center"/>
+        </Border>
+
+        <!-- Menu Bar -->
+        <Menu Grid.Row="1">
+            <MenuItem Header="File">
+                <MenuItem Header="Open Mission..." Command="{Binding OpenMissionCommand}" InputGestureText="Ctrl+O"/>
+                <MenuItem Header="Save Mission" Command="{Binding SaveMissionCommand}" InputGestureText="Ctrl+S" IsEnabled="{Binding IsMissionLoaded}"/>
+                <MenuItem Header="Save Mission As..." Command="{Binding SaveAsMissionCommand}" InputGestureText="Ctrl+Shift+S" IsEnabled="{Binding IsMissionLoaded}"/>
+                <Separator/>
+                <MenuItem Header="New Mission" Command="{Binding NewMissionCommand}"/>
+                <Separator/>
+                <MenuItem Header="Exit" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Help">
+                <MenuItem Header="About" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Column - Mission Details -->
+                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    
+                    <!-- Mission Information -->
+                    <GroupBox Header="Mission Information" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Label Content="Mission Name:"/>
+                            <TextBox Text="{Binding MissionData.MissionName, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="100"/>
+                            
+                            <Label Content="Mission Date:"/>
+                            <DatePicker SelectedDate="{Binding MissionData.MissionDate}"
+                                        Margin="5"/>
+                            
+                            <Label Content="Mission Time:"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" 
+                                         Text="{Binding MissionData.MissionHour, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="2"/>
+                                <TextBlock Grid.Column="1" Text=":" VerticalAlignment="Center" Margin="5,0"/>
+                                <TextBox Grid.Column="2" 
+                                         Text="{Binding MissionData.MissionMinute, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="2"/>
+                            </Grid>
+                            
+                            <Label Content="Situation:"/>
+                            <TextBox Text="{Binding MissionData.Situation, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="60"
+                                     VerticalScrollBarVisibility="Auto"/>
+                            
+                            <Label Content="Blue Task:"/>
+                            <TextBox Text="{Binding MissionData.BlueTask, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="60"
+                                     VerticalScrollBarVisibility="Auto"/>
+                            
+                            <Label Content="Red Task:"/>
+                            <TextBox Text="{Binding MissionData.RedTask, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="60"
+                                     VerticalScrollBarVisibility="Auto"/>
+                            
+                            <Label Content="Neutral Task:"/>
+                            <TextBox Text="{Binding MissionData.NeutralTask, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="60"
+                                     VerticalScrollBarVisibility="Auto"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Wind Options -->
+                    <GroupBox Header="Wind Options" Margin="0,0,0,10">
+                        <StackPanel>
+                            <!-- Wind Settings -->
+                            <Label Content="Wind Settings" FontWeight="Bold" Margin="5,5,5,5"/>
+                            
+                            <!-- Wind at 8000m (26,000 ft) -->
+                            <Label Content="Wind at 8000m (26,000 ft):" FontWeight="SemiBold"/>
+                            <Grid Margin="5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <Label Content="Speed (knots):"/>
+                                    <Slider Value="{Binding MissionData.Options.WindAt8000.Speed}"
+                                            Minimum="0" Maximum="100" 
+                                            TickFrequency="1" 
+                                            IsSnapToTickEnabled="True"
+                                            Margin="5"/>
+                                    <TextBlock Text="{Binding MissionData.Options.WindAt8000.Speed, StringFormat={}{0:F1} kt}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="Direction (degrees):"/>
+                                    <Slider Value="{Binding MissionData.Options.WindAt8000.Direction}"
+                                            Minimum="0" Maximum="359" 
+                                            TickFrequency="10" 
+                                            IsSnapToTickEnabled="True"
+                                            Margin="5"/>
+                                    <TextBlock Text="{Binding MissionData.Options.WindAt8000.Direction, StringFormat={}{0:F0}°}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Wind at 2000m (6,600 ft) -->
+                            <Label Content="Wind at 2000m (6,600 ft):" FontWeight="SemiBold"/>
+                            <Grid Margin="5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <Label Content="Speed (knots):"/>
+                                    <Slider Value="{Binding MissionData.Options.WindAt2000.Speed}"
+                                            Minimum="0" Maximum="100" 
+                                            TickFrequency="1" 
+                                            IsSnapToTickEnabled="True"
+                                            Margin="5"/>
+                                    <TextBlock Text="{Binding MissionData.Options.WindAt2000.Speed, StringFormat={}{0:F1} kt}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="Direction (degrees):"/>
+                                    <Slider Value="{Binding MissionData.Options.WindAt2000.Direction}"
+                                            Minimum="0" Maximum="359" 
+                                            TickFrequency="10" 
+                                            IsSnapToTickEnabled="True"
+                                            Margin="5"/>
+                                    <TextBlock Text="{Binding MissionData.Options.WindAt2000.Direction, StringFormat={}{0:F0}°}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Wind at Ground (33 ft) -->
+                            <Label Content="Wind at Ground (33 ft):" FontWeight="SemiBold"/>
+                            <Grid Margin="5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <Label Content="Speed (knots):"/>
+                                    <Slider Value="{Binding MissionData.Options.WindAtGround.Speed}"
+                                            Minimum="0" Maximum="100" 
+                                            TickFrequency="1" 
+                                            IsSnapToTickEnabled="True"
+                                            Margin="5"/>
+                                    <TextBlock Text="{Binding MissionData.Options.WindAtGround.Speed, StringFormat={}{0:F1} kt}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Label Content="Direction (degrees):"/>
+                                    <Slider Value="{Binding MissionData.Options.WindAtGround.Direction}"
+                                            Minimum="0" Maximum="359" 
+                                            TickFrequency="10" 
+                                            IsSnapToTickEnabled="True"
+                                            Margin="5"/>
+                                    <TextBlock Text="{Binding MissionData.Options.WindAtGround.Direction, StringFormat={}{0:F0}°}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Turbulence Settings -->
+                            <Label Content="Turbulence Level (knots):" FontWeight="Bold" Margin="5,20,5,5"/>
+                            <Slider Value="{Binding MissionData.Options.Turbulence}"
+                                    Minimum="0" Maximum="11.6" 
+                                    TickFrequency="0.2" 
+                                    IsSnapToTickEnabled="True"
+                                    Margin="5"/>
+                            <TextBlock Text="{Binding MissionData.Options.Turbulence, StringFormat={}{0:F1} kt}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+
+                <!-- Right Column - Weather -->
+                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    
+                    <!-- Weather Presets -->
+                    <GroupBox Header="Weather Presets" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Label Content="Select Weather Preset:"/>
+                            <ComboBox ItemsSource="{Binding AvailableWeatherPresets}"
+                                      SelectedItem="{Binding MissionData.Weather.Preset}"
+                                      DisplayMemberPath="DisplayName"
+                                      Margin="5"
+                                      Height="35"
+                                      FontSize="12"
+                                      VerticalContentAlignment="Center"/>
+                            
+                            <!-- Cloud Base (always visible) -->
+                            <Label Content="Cloud Base (feet):" Margin="5,10,5,0"/>
+                            <Slider Value="{Binding MissionData.Weather.CloudBaseFeet}"
+                                    Minimum="0" Maximum="20000" 
+                                    TickFrequency="100" 
+                                    IsSnapToTickEnabled="True"
+                                    Margin="5"/>
+                            <TextBlock Text="{Binding MissionData.Weather.CloudBaseFeet, StringFormat={}{0:F0} ft}"
+                                       HorizontalAlignment="Center"/>
+                            
+                            <!-- Custom Weather Controls (only shown for "Nothing" preset) -->
+                            <StackPanel Visibility="{Binding MissionData.Weather.ShowCustomControls, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Label Content="Cloud Density (0-10):" Margin="5,10,5,0"/>
+                                <Slider Value="{Binding MissionData.Weather.CloudDensity}"
+                                        Minimum="0" Maximum="10" 
+                                        TickFrequency="1" 
+                                        IsSnapToTickEnabled="True"
+                                        Margin="5"/>
+                                <TextBlock Text="{Binding MissionData.Weather.CloudDensity}"
+                                           HorizontalAlignment="Center"/>
+                                
+                                <Label Content="Cloud Thickness (feet):" Margin="5,10,5,0"/>
+                                <Slider Value="{Binding MissionData.Weather.CloudThicknessFeet}"
+                                        Minimum="656" Maximum="6562" 
+                                        TickFrequency="100" 
+                                        IsSnapToTickEnabled="True"
+                                        Margin="5"/>
+                                <TextBlock Text="{Binding MissionData.Weather.CloudThicknessFeet, StringFormat={}{0:F0} ft}"
+                                           HorizontalAlignment="Center"/>
+                                
+                                <Label Content="Precipitation:" Margin="5,10,5,0"/>
+                                <ComboBox SelectedIndex="{Binding MissionData.Weather.Precipitation}"
+                                          Margin="5">
+                                    <ComboBoxItem Content="None" IsEnabled="True"/>
+                                    <ComboBoxItem Content="Rain" IsEnabled="{Binding MissionData.Weather.CanSelectRain}"/>
+                                    <ComboBoxItem Content="Thunderstorm" IsEnabled="{Binding MissionData.Weather.CanSelectThunderstorm}"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Weather Details -->
+                    <GroupBox Header="Weather Details">
+                        <StackPanel>
+                            <Label Content="Temperature (°C):"/>
+                            <Slider Value="{Binding MissionData.Weather.Temperature}"
+                                    Minimum="-50" Maximum="50" 
+                                    TickFrequency="5" 
+                                    IsSnapToTickEnabled="True"
+                                    Margin="5"/>
+                            <TextBlock Text="{Binding MissionData.Weather.Temperature, StringFormat={}{0:F1}°C}"
+                                       HorizontalAlignment="Center"/>
+                            
+                            <Label Content="Pressure (mmHg):"/>
+                            <Slider Value="{Binding MissionData.Weather.Pressure}"
+                                    Minimum="720" Maximum="800" 
+                                    TickFrequency="5" 
+                                    IsSnapToTickEnabled="True"
+                                    Margin="5"/>
+                            <TextBlock Text="{Binding MissionData.Weather.Pressure, StringFormat={}{0:F1} mmHg}"
+                                       HorizontalAlignment="Center"/>
+                            
+                            <Label Content="Visibility (meters):"/>
+                            <Slider Value="{Binding MissionData.Weather.Visibility}"
+                                    Minimum="0" Maximum="80000" 
+                                    TickFrequency="5000" 
+                                    IsSnapToTickEnabled="True"
+                                    Margin="5"/>
+                            <TextBlock Text="{Binding MissionData.Weather.Visibility, StringFormat={}{0:F0} m}"
+                                       HorizontalAlignment="Center"/>
+                            
+                            
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Text="{Binding CurrentMissionFileName}"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
