@@ -923,7 +923,10 @@ namespace EditMizApp.Services
         private void SaveMissionFile()
         {
             string missionFilePath = ZipService.GetMissionFilePath(_extractedDirectory);
-            File.WriteAllLines(missionFilePath, _missionLines);
+            
+            // Only fix indentation for lines that were actually modified
+            var fixedLines = FixModifiedLinesIndentation(_missionLines);
+            File.WriteAllLines(missionFilePath, fixedLines);
         }
 
         private void SaveOptionsFile()
@@ -933,6 +936,144 @@ namespace EditMizApp.Services
             {
                 File.WriteAllLines(optionsFilePath, _optionsLines);
             }
+        }
+
+        /// <summary>
+        /// Fixes indentation only for lines that were modified by the application
+        /// This preserves the original file structure while fixing specific issues
+        /// </summary>
+        /// <param name="lines">The lines to fix</param>
+        /// <returns>Lines with corrected indentation for modified content only</returns>
+        private List<string> FixModifiedLinesIndentation(List<string> lines)
+        {
+            var fixedLines = new List<string>();
+            
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string line = lines[i];
+                string fixedLine = line;
+                
+                // Only fix lines that have obvious indentation problems
+                // and preserve the original indentation structure
+                
+                // Fix wind data indentation - preserve existing pattern
+                if (line.Contains("[\"speed\"]") || line.Contains("[\"dir\"]"))
+                {
+                    string trimmed = line.Trim();
+                    if (trimmed.StartsWith("[\"speed\"]") || trimmed.StartsWith("[\"dir\"]"))
+                    {
+                        // Get the indentation from the parent block (at8000, atGround, at2000)
+                        string properIndent = GetIndentationFromParentBlock(lines, i);
+                        fixedLine = properIndent + trimmed;
+                    }
+                }
+                // Fix date/time data indentation - preserve existing pattern
+                else if (line.Contains("[\"Year\"]") || line.Contains("[\"Month\"]") || line.Contains("[\"Day\"]"))
+                {
+                    string trimmed = line.Trim();
+                    if (trimmed.StartsWith("[\"Year\"]") || trimmed.StartsWith("[\"Month\"]") || trimmed.StartsWith("[\"Day\"]"))
+                    {
+                        // Get the indentation from the date block
+                        string properIndent = GetIndentationFromDateBlock(lines, i);
+                        fixedLine = properIndent + trimmed;
+                    }
+                }
+                // Fix weather data indentation - preserve existing pattern
+                else if (line.Contains("[\"thickness\"]") || line.Contains("[\"density\"]") || 
+                         line.Contains("[\"preset\"]") || line.Contains("[\"base\"]") ||
+                         line.Contains("[\"temperature\"]") || line.Contains("[\"iprecptns\"]"))
+                {
+                    string trimmed = line.Trim();
+                    if (trimmed.StartsWith("[\"thickness\"]") || trimmed.StartsWith("[\"density\"]") ||
+                        trimmed.StartsWith("[\"preset\"]") || trimmed.StartsWith("[\"base\"]") ||
+                        trimmed.StartsWith("[\"temperature\"]") || trimmed.StartsWith("[\"iprecptns\"]"))
+                    {
+                        // Get the indentation from the parent weather block
+                        string properIndent = GetIndentationFromWeatherBlock(lines, i);
+                        fixedLine = properIndent + trimmed;
+                    }
+                }
+                
+                fixedLines.Add(fixedLine);
+            }
+            
+            return fixedLines;
+        }
+        
+        /// <summary>
+        /// Gets proper indentation for wind data by analyzing the parent block (at8000, atGround, at2000)
+        /// </summary>
+        private string GetIndentationFromParentBlock(List<string> lines, int currentIndex)
+        {
+            // Look backwards to find the parent block (at8000, atGround, at2000)
+            for (int i = currentIndex; i >= 0; i--)
+            {
+                string line = lines[i];
+                if (line.Contains("[\"at8000\"]") || line.Contains("[\"atGround\"]") || line.Contains("[\"at2000\"]"))
+                {
+                    // Count the indentation of the parent block
+                    int indentCount = 0;
+                    foreach (char c in line)
+                    {
+                        if (c == ' ') indentCount++;
+                        else break;
+                    }
+                    // Wind data should be indented 4 more spaces than the parent block
+                    return new string(' ', indentCount + 4);
+                }
+            }
+            return "    "; // Default fallback
+        }
+        
+        /// <summary>
+        /// Gets proper indentation for date data by analyzing the date block
+        /// </summary>
+        private string GetIndentationFromDateBlock(List<string> lines, int currentIndex)
+        {
+            // Look backwards to find the date block
+            for (int i = currentIndex; i >= 0; i--)
+            {
+                string line = lines[i];
+                if (line.Contains("[\"date\"]"))
+                {
+                    // Count the indentation of the date block
+                    int indentCount = 0;
+                    foreach (char c in line)
+                    {
+                        if (c == ' ') indentCount++;
+                        else break;
+                    }
+                    // Date fields should be indented 4 more spaces than the date block
+                    return new string(' ', indentCount + 4);
+                }
+            }
+            return "    "; // Default fallback
+        }
+        
+        /// <summary>
+        /// Gets proper indentation for weather data by analyzing the parent weather block
+        /// </summary>
+        private string GetIndentationFromWeatherBlock(List<string> lines, int currentIndex)
+        {
+            // Look backwards to find the parent weather block (clouds, season, etc.)
+            for (int i = currentIndex; i >= 0; i--)
+            {
+                string line = lines[i];
+                if (line.Contains("[\"clouds\"]") || line.Contains("[\"season\"]") || 
+                    line.Contains("[\"fog\"]") || line.Contains("[\"visibility\"]"))
+                {
+                    // Count the indentation of the parent block
+                    int indentCount = 0;
+                    foreach (char c in line)
+                    {
+                        if (c == ' ') indentCount++;
+                        else break;
+                    }
+                    // Weather data should be indented 4 more spaces than the parent block
+                    return new string(' ', indentCount + 4);
+                }
+            }
+            return "    "; // Default fallback
         }
 
         private void SaveDictionaryFile()
